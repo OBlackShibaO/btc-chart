@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
         input.setBackground(round(CARD, 12));
         input.setPadding(dp(14), dp(12), dp(14), dp(12));
         col.addView(input, spaced(8));
-        TextView help = text("คริปโต: คู่เหรียญ Binance เช่น BTCUSDT, ETHUSDT\n"
+        TextView help = text("คริปโต: คู่เหรียญ Binance เช่น BTCUSDT, BTCTHB (เงินบาท), ETHUSDT\n"
                 + "หุ้นไทย: ต่อท้าย .BK เช่น PTT.BK, KBANK.BK\n"
                 + "ดัชนี SET: ^SET.BK · หุ้นสหรัฐฯ: AAPL · ทองคำ: GC=F · ดอลลาร์/บาท: THB=X", 13, MUTED, false);
         help.setPadding(0, dp(8), 0, 0);

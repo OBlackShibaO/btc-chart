@@ -11,7 +11,7 @@ import java.util.Locale;
 
 /** Settings and the last fetched quotes, kept in SharedPreferences. */
 final class Store {
-    static final String DEFAULT_SYMS = "BTCUSDT\nETHUSDT\nSOLUSDT\n^SET.BK\nPTT.BK\nCPALL.BK\nAAPL\nNVDA\nGC=F";
+    static final String DEFAULT_SYMS = "BTCUSDT\nBTCTHB\nETHUSDT\nSOLUSDT\n^SET.BK\nPTT.BK\nCPALL.BK\nAAPL\nNVDA\nGC=F";
     static final int MAX_SYMS = 20;
     private static final String VALID = "(BN:|YF:)?[A-Z0-9.\\-^=]{1,24}";
 

@@ -1,6 +1,7 @@
 #!/bin/sh
 # Builds the widget app without Gradle, using the Android SDK on this Mac.
 # Output: android/build/PriceWidget.apk (signed with the local debug key, for your own phone)
+# Raise --version-code and --version-name below for each release.
 set -eu
 cd "$(dirname "$0")"
 
@@ -17,7 +18,7 @@ cp ../thai-stocks.json "$OUT/assets/"
 "$BT/aapt2" compile --dir res -o "$OUT/res/res.zip"
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$JAR" \
     --manifest AndroidManifest.xml --java "$OUT/gen" -A "$OUT/assets" \
-    --min-sdk-version 26 --target-sdk-version 36 --version-code 1 --version-name 1.0 \
+    --min-sdk-version 26 --target-sdk-version 36 --version-code 2 --version-name 1.1 \
     "$OUT/res/res.zip"
 
 javac --release 11 -nowarn -encoding UTF-8 -cp "$JAR" -d "$OUT/classes" \

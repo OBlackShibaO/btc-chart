@@ -265,7 +265,7 @@ const API=location.protocol.startsWith('http')?'':'http://127.0.0.1:8765';
 /* the public copy on GitHub Pages has no server.py, so only Binance (crypto) works there */
 const PAGES=/\.github\.io$/i.test(location.hostname),NOSRV='เว็บออนไลน์ดูได้เฉพาะคริปโต หุ้น ดัชนี ทองคำ ต้องเปิดผ่าน server.py บน Mac';
 const PRESET=[['^SET.BK','ดัชนี SET'],['PTT.BK','PTT'],['AOT.BK','ท่าอากาศยานไทย'],['CPALL.BK','CP ALL'],['DELTA.BK','Delta Electronics (Thailand)'],['KBANK.BK','ธนาคารกสิกรไทย'],['ADVANC.BK','แอดวานซ์ อินโฟร์ เซอร์วิส (AIS)'],['AAPL','Apple'],['NVDA','NVIDIA'],['TSLA','Tesla'],['^GSPC','S&P 500'],['GC=F','ทองคำ (Futures)'],['THB=X','USD/THB']];
-const WL0=['bn:BTCUSDT','bn:ETHUSDT','bn:SOLUSDT','bn:BNBUSDT','bn:XRPUSDT','yf:^SET.BK','yf:PTT.BK','yf:CPALL.BK','yf:AAPL','yf:NVDA','yf:GC=F'].filter(x=>!PAGES||x.startsWith('bn:'));
+const WL0=['bn:BTCUSDT','bn:BTCTHB','bn:ETHUSDT','bn:SOLUSDT','bn:BNBUSDT','bn:XRPUSDT','yf:^SET.BK','yf:PTT.BK','yf:CPALL.BK','yf:AAPL','yf:NVDA','yf:GC=F'].filter(x=>!PAGES||x.startsWith('bn:'));
 const VID=/^(bn:[A-Z0-9]{2,20}|yf:[A-Za-z0-9.\-^=]{1,24})$/;
 const PAL=['#f7931a','#2f6fed','#9b59f6','#e0457b','#12a4a4','#8a8f98'];
 const UP='#089981',DN='#f23645',UPA='rgba(8,153,129,.45)',DNA='rgba(242,54,69,.45)';
@@ -278,7 +278,7 @@ const CMP=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigit
 let prec=2,tick=0.01;
 const fp=(v,d=prec)=>v==null||!isFinite(v)?'—':v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const fv=v=>v==null||!isFinite(v)?'—':CMP.format(v);
-const fq=v=>v==null||!isFinite(v)?'—':v>=100?fp(v,2):v>=1?fp(v,4):v.toPrecision(4);
+const fq=v=>v==null||!isFinite(v)?'—':v>=1e5?fp(v,0):v>=100?fp(v,2):v>=1?fp(v,4):v.toPrecision(4);
 const fpc=v=>v==null||!isFinite(v)?'—':(v>=0?'+':'')+v.toFixed(2)+'%';
 
 /* ---------- indicator math (arrays aligned to bars, null = no value) ---------- */
@@ -346,6 +346,8 @@ let tf=st.get('tf','1h');if(!ALL.includes(tf))tf='1h';
 let ctype=st.get('ct','candle'),logS=!!st.get('log',false),TAB=st.get('tab','wl');
 let DR=st.get('draw',[]);if(!Array.isArray(DR))DR=[];DR=DR.filter(d=>d&&d.s).map(d=>d.s.includes(':')?d:{...d,s:'bn:'+d.s});
 let WL=st.get('wl',null);if(!Array.isArray(WL))WL=[...WL0];WL=WL.filter(x=>typeof x==='string'&&VID.test(x));
+// Binance added THB pairs in Oct 2026: put BTCTHB under BTCUSDT once in lists saved before that (removing it later sticks)
+if(!st.get('thb',0)){if(!WL.includes('bn:BTCTHB')){WL.splice(WL.indexOf('bn:BTCUSDT')+1,0,'bn:BTCTHB');st.set('wl',WL)}st.set('thb',1)}
 let NM=st.get('nm',{});if(!NM||typeof NM!=='object')NM={};
 const PRN=Object.fromEntries(PRESET.filter(([s])=>/[\^=]/.test(s)).map(([s,n])=>['yf:'+s,n]));Object.assign(NM,PRN);
 const Y=()=>isY(sym),okTF=t=>!Y()||!!YTF[t];
@@ -683,9 +685,10 @@ async function thFind(q){await thLoad();const z=nz(q);if(!TH||!z)return[];const 
 function openSP(){thLoad();$('sp').hidden=false;$('symb').setAttribute('aria-expanded','true');$('q').value='';$('q').focus();renderSR('')}
 function closeSP(){$('sp').hidden=true;$('symb').setAttribute('aria-expanded','false')}
 async function renderSR(q){const tok=++sTok;
-  if(!CL){try{const j=await getJSON('/api/v3/ticker/24hr?type=MINI');const QP=['USDT','USDC','FDUSD','BTC','ETH','BNB','EUR','TRY','BRL','JPY'],qi=s=>{const i=QP.findIndex(x=>s.endsWith(x));return i<0?99:i};
-    CL=j.filter(x=>+x.quoteVolume>0).map(x=>({s:x.symbol,qv:+x.quoteVolume,p:+x.lastPrice,o:+x.openPrice,qi:qi(x.symbol)})).sort((a,b)=>a.qi-b.qi||b.qv-a.qv)}catch(e){CL=[]}if(tok!==sTok)return}
-  const thq=/[\u0E00-\u0E7F]/.test(q),K=q.toUpperCase().replace(/[^A-Z0-9]/g,'');let cr;if(!K)cr=q?[]:CL.slice(0,6);else{const a=[],b=[];for(const x of CL){if(x.s.startsWith(K))a.push(x);else if(b.length<8&&x.s.includes(K))b.push(x);if(a.length>=8)break}cr=a.concat(b).slice(0,8)}
+  if(!CL){try{const j=await getJSON('/api/v3/ticker/24hr?type=MINI');const QP=['USDT','THB','USDC','FDUSD','BTC','ETH','BNB','EUR','TRY','BRL','JPY'],qi=s=>{const i=QP.findIndex(x=>s.endsWith(x));return i<0?99:i};
+    // bl = length of the coin's name, so "BTC" can rank BTCUSDT and BTCTHB above BTCDOWNUSDT
+    CL=j.filter(x=>+x.quoteVolume>0).map(x=>{const i=qi(x.symbol);return{s:x.symbol,qv:+x.quoteVolume,p:+x.lastPrice,o:+x.openPrice,qi:i,bl:i<99?x.symbol.length-QP[i].length:0}}).sort((a,b)=>a.qi-b.qi||b.qv-a.qv)}catch(e){CL=[]}if(tok!==sTok)return}
+  const thq=/[\u0E00-\u0E7F]/.test(q),K=q.toUpperCase().replace(/[^A-Z0-9]/g,'');let cr;if(!K)cr=q?[]:CL.slice(0,6);else{const e=[],a=[],b=[];for(const x of CL){if(x.s.startsWith(K))(x.bl===K.length?e:a).push(x);else if(b.length<8&&x.s.includes(K))b.push(x);if(e.length>=8)break}cr=e.concat(a,b).slice(0,8)}
   let ys=[],yErr=null;
   if(!q){ys=PRESET.map(([s,n])=>({s,n,t:''}));if(yOK===false)yErr=PAGES?NOSRV:'ต้องรัน server.py ก่อนจึงจะดูหุ้นได้'}
   else if(thq){ys=(await thFind(q)).map(x=>({s:x.s,n:x.th,t:'SET · '+x.en}));if(!ys.length)yErr=TH?'ไม่พบหุ้นไทยชื่อนี้ ลองพิมพ์ชื่อย่อภาษาอังกฤษ เช่น PTT':'ต้องรัน server.py ก่อนจึงจะค้นหาด้วยชื่อภาษาไทยได้'}

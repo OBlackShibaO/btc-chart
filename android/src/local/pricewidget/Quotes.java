@@ -36,7 +36,7 @@ final class Quotes {
     private static final String UA = "Mozilla/5.0 (compatible; local-price-widget/1.0; personal use)";
     private static final String[] BINANCE = {"https://api.binance.com", "https://data-api.binance.vision"};
     private static final String YAHOO = "https://query1.finance.yahoo.com";
-    private static final String[] QUOTE_ASSETS = {"USDT", "USDC", "FDUSD", "BTC", "ETH", "BNB", "EUR", "TRY", "BRL", "JPY"};
+    private static final String[] QUOTE_ASSETS = {"USDT", "THB", "USDC", "FDUSD", "BTC", "ETH", "BNB", "EUR", "TRY", "BRL", "JPY"};
     private static final long YAHOO_MIN_GAP = 60_000, YAHOO_BACKOFF = 20 * 60_000;
     private static final Map<String, String> PRESET = new HashMap<>();
 
@@ -411,6 +411,7 @@ final class Quotes {
     static String price(double v, int decimals) {
         if (Double.isNaN(v)) return "—";
         if (decimals >= 0) return String.format(Locale.US, "%,." + decimals + "f", v);
+        if (v >= 100_000) return String.format(Locale.US, "%,.0f", v);
         if (v >= 100) return String.format(Locale.US, "%,.2f", v);
         if (v >= 1) return String.format(Locale.US, "%,.4f", v);
         return new java.math.BigDecimal(v).round(new java.math.MathContext(4)).toPlainString();
