@@ -33,7 +33,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * has asked us to slow down (HTTP 429).
  */
 final class Quotes {
-    private static final String UA = "Mozilla/5.0 (compatible; local-price-widget/1.0; personal use)";
+    static final String UA = "Mozilla/5.0 (compatible; local-price-widget/1.2; personal use)";
     private static final String[] BINANCE = {"https://api.binance.com", "https://data-api.binance.vision"};
     private static final String YAHOO = "https://query1.finance.yahoo.com";
     private static final String[] QUOTE_ASSETS = {"USDT", "THB", "USDC", "FDUSD", "BTC", "ETH", "BNB", "EUR", "TRY", "BRL", "JPY"};
@@ -249,8 +249,18 @@ final class Quotes {
                 .commit();
     }
 
-    private static boolean quietNow(Context c) {
+    static boolean quietNow(Context c) {
         return System.currentTimeMillis() < Store.prefs(c).getLong("yquiet", 0);
+    }
+
+    /**
+     * Yahoo answered 429: ask nothing more for 20 minutes, or as long as its Retry-After says (up to an hour).
+     * The widget and the chart screen share this, so neither keeps asking while the other is told to wait.
+     */
+    static long yahooBackoff(Context c, long retryAfterSec) {
+        long until = System.currentTimeMillis() + Math.max(YAHOO_BACKOFF, Math.min(retryAfterSec, 3600L) * 1000L);
+        Store.prefs(c).edit().putLong("yquiet", until).apply();
+        return until;
     }
 
     /** Fills in prices and returns the chart-line requests still to run. */
@@ -326,8 +336,7 @@ final class Quotes {
                 results = j.getJSONObject("spark").getJSONArray("result");
             } catch (HttpError e) {
                 if (e.code == 429) {
-                    long until = System.currentTimeMillis() + Math.max(YAHOO_BACKOFF, Math.min(e.retryAfterSec, 3600) * 1000);
-                    Store.prefs(c).edit().putLong("yquiet", until).apply();
+                    long until = yahooBackoff(c, e.retryAfterSec);
                     for (String s : syms) errs.put(s, "Yahoo ขอให้รอ ใช้ราคาเดิมไปก่อน (ถึง " + hhmm(until) + ")");
                     return;
                 }

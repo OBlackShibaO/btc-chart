@@ -2,5 +2,6 @@
 <resources>
     <string name="app_name">ราคาตลาด</string>
     <string name="widget_name">ราคาตลาด</string>
+    <string name="chart_name">กราฟ</string>
     <string name="widget_desc">ราคาคริปโตและหุ้นพร้อมกราฟเส้นเล็ก</string>
 </resources>

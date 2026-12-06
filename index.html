@@ -20,6 +20,8 @@
    TYPE IBM Plex Sans Thai throughout, tabular figures for every price
    LAYOUT laptop: header, TF strip, chart left filling the rest, tabbed sidebar right (watchlist, all-TF summary, indicators); phone: chart 72svh, sidebar below */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f12);--ink:light-dark(#12151a,#e6e8eb);--mut:light-dark(#5d646e,#8d949e);--line:light-dark(#e6e8eb,#1e2229);--pan:light-dark(#f6f7f8,#13161a);--hov:light-dark(#eceef1,#1c2026);--acc:#f7931a;--up:#089981;--dn:#f23645}
+/* browsers without light-dark() (Chrome/Android WebView before 123, Safari before 17.5) get the same colours this way */
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#ffffff;--ink:#12151a;--mut:#5d646e;--line:#e6e8eb;--pan:#f6f7f8;--hov:#eceef1}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d0f12;--ink:#e6e8eb;--mut:#8d949e;--line:#1e2229;--pan:#13161a;--hov:#1c2026}}:root[data-theme=dark]{--bg:#0d0f12;--ink:#e6e8eb;--mut:#8d949e;--line:#1e2229;--pan:#13161a;--hov:#1c2026}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -85,7 +87,7 @@ button,input,select{font:inherit;color:inherit}
 .leg div{display:flex;flex-wrap:wrap;gap:0 9px}
 .leg .h{font-size:13.5px}
 .leg b{font-weight:600}
-.msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;z-index:5;background:color-mix(in srgb,var(--bg) 84%,transparent);padding:16px}
+.msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;z-index:5;background:var(--bg);background:color-mix(in srgb,var(--bg) 84%,transparent);padding:16px}
 .msg code{font:14px/1.4 ui-monospace,Menlo,monospace;background:var(--pan);border:1px solid var(--line);padding:6px 10px;border-radius:6px;overflow-wrap:anywhere;max-width:100%}
 .msg[hidden],.hint[hidden]{display:none}
 #ruler{position:absolute;left:0;top:0;pointer-events:none;z-index:2;overflow:hidden}#ruler[hidden]{display:none}
@@ -109,7 +111,7 @@ button,input,select{font:inherit;color:inherit}
 .fpop[hidden]{display:none}.fpop button{min-width:34px;height:34px;border:0;border-radius:6px;background:transparent;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
 .fpop button:hover,.fpop button:focus-visible{background:var(--hov)}.fpop button[aria-checked=true]{background:var(--hov);box-shadow:inset 0 0 0 1px var(--mut)}.fpop .fx{color:var(--mut);font-size:12.5px;padding:0 8px}
 .wl li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
-.wl li.cur{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.wl li.cur{background:var(--hov);background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .wl li.empty{padding:14px 4px;color:var(--mut);font-size:13.5px}
 .wr{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto 5.4em;gap:10px;align-items:center;min-height:50px;border:0;background:transparent;padding:4px 4px 4px 6px;cursor:pointer;text-align:left}
 .wr:hover{background:var(--hov)}
@@ -125,7 +127,7 @@ button,input,select{font:inherit;color:inherit}
 .mtf th:first-child,.mtf td:first-child{text-align:left}
 .mtf tbody tr{cursor:pointer}
 .mtf tbody tr:hover{background:var(--hov)}
-.mtf tr.cur{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.mtf tr.cur{background:var(--hov);background:color-mix(in srgb,var(--acc) 18%,transparent)}
 .meter{display:inline-flex;gap:2px;vertical-align:-1px;margin-right:5px}
 .meter i{width:5px;height:11px;border-radius:1px;background:var(--line)}
 .meter i.p{background:var(--up)}.meter i.n{background:var(--dn)}
@@ -149,7 +151,7 @@ button,input,select{font:inherit;color:inherit}
 .note code{font:12.5px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 .lnk{background:none;border:0;padding:0;color:inherit;cursor:pointer;font-size:12.5px;text-decoration:underline}
 @media(pointer:coarse){.b,.tools select{min-height:44px}.sw{min-height:44px}.wx,.wf{opacity:1}.chip{min-height:40px}}
-@media(max-width:900px){html,body,.app{height:auto}.main{grid-template-columns:minmax(0,1fr)}.cw{height:72svh;min-height:420px;border-right:0;border-bottom:1px solid var(--line)}.tools{margin-left:0}.side{overflow:visible}}
+@media(max-width:900px){html,body,.app{height:auto}.main{grid-template-columns:minmax(0,1fr)}.cw{height:72vh;height:72svh;min-height:420px;border-right:0;border-bottom:1px solid var(--line)}.tools{margin-left:0}.side{overflow:visible}}
 @media(max-width:600px){.top{gap:8px 16px}.live{margin-left:0}.leg{font-size:12px;right:60px}.stats{gap:4px 16px}.symb b{font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){
@@ -162,7 +164,7 @@ button,input,select{font:inherit;color:inherit}
   .tools{flex-wrap:nowrap;margin-left:0}.tools>*{flex:none}
   .tfs,.tools,.stats{overflow-x:auto;scrollbar-width:none;padding-right:28px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
   .tfs::-webkit-scrollbar,.tools::-webkit-scrollbar,.stats::-webkit-scrollbar{display:none}
-  .cw{height:max(380px,calc(100svh - 236px));min-height:0}
+  .cw{height:max(380px,calc(100vh - 236px));height:max(380px,calc(100svh - 236px));min-height:0}
   .leg{font-size:11px;line-height:1.5;left:6px}.leg .h{font-size:12px}.leg div{gap:0 7px}
   .dsel span{display:none}
   .hint{white-space:normal;width:max-content;max-width:calc(100% - 24px);text-align:center}
@@ -342,6 +344,9 @@ function mergeS(s){const o=structuredClone(DEF);if(s&&typeof s==='object')for(co
 let S=mergeS(st.get('inds',null));
 let sym=st.get('sym2',null);
 if(typeof sym!=='string'||!VID.test(sym)){sym='bn:'+String(st.get('sym','BTCUSDT')).toUpperCase().replace(/[^A-Z0-9]/g,'');if(!VID.test(sym))sym='bn:BTCUSDT'}
+// #bn:BTCTHB or #yf:PTT.BK in the address opens that symbol (the Android widget's rows link here)
+const hashSym=()=>{let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}return VID.test(h)?h:null};
+if(hashSym()){sym=hashSym();st.set('sym2',sym)}
 let tf=st.get('tf','1h');if(!ALL.includes(tf))tf='1h';
 let ctype=st.get('ct','candle'),logS=!!st.get('log',false),TAB=st.get('tab','wl');
 let DR=st.get('draw',[]);if(!Array.isArray(DR))DR=[];DR=DR.filter(d=>d&&d.s).map(d=>d.s.includes(':')?d:{...d,s:'bn:'+d.s});
@@ -780,6 +785,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(B.l
 narrow.addEventListener('change',()=>{if(chart)chart.applyOptions(interact())});
 const legObs=new ResizeObserver(()=>requestAnimationFrame(placeLegs));legObs.observe($('chart'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(Y()){if(B.length){clearTimeout(pollT);yPoll()}}else if(B.length&&(!ws||ws.readyState>1)){tries=1;connect()}wlPoll()});
+addEventListener('hashchange',()=>{const h=hashSym();if(h)openSym(h)});
 if(document.fonts)document.fonts.ready.then(()=>{if(chart)chart.applyOptions({layout:{fontFamily:FONT}})});
 
 renderInds();tabUI();tfUI();idUI();labelsUI();wlRender();mtfRows();

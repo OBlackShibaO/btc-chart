@@ -13,12 +13,12 @@ OUT=build
 
 rm -rf "$OUT"
 mkdir -p "$OUT/res" "$OUT/gen" "$OUT/classes" "$OUT/dex" "$OUT/assets"
-cp ../thai-stocks.json "$OUT/assets/"
+cp ../index.html ../thai-stocks.json "$OUT/assets/"   # the chart screen shows the same page as the web
 
 "$BT/aapt2" compile --dir res -o "$OUT/res/res.zip"
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$JAR" \
     --manifest AndroidManifest.xml --java "$OUT/gen" -A "$OUT/assets" \
-    --min-sdk-version 26 --target-sdk-version 36 --version-code 2 --version-name 1.1 \
+    --min-sdk-version 26 --target-sdk-version 36 --version-code 3 --version-name 1.2 \
     "$OUT/res/res.zip"
 
 javac --release 11 -nowarn -encoding UTF-8 -cp "$JAR" -d "$OUT/classes" \

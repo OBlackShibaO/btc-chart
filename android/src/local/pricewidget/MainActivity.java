@@ -113,7 +113,8 @@ public class MainActivity extends Activity {
         status = text("", 13, MUTED, false);
         col.addView(status, spaced(12));
 
-        TextView note = text("• Android ให้อัปเดตเบื้องหลังได้ถี่สุดทุก 15 นาที แตะ ⟳ บน widget เพื่ออัปเดตทันที\n"
+        TextView note = text("• แตะชื่อใน widget เพื่อเปิดกราฟเต็มของตัวนั้น แตะหัว widget เพื่อกลับมาหน้านี้\n"
+                + "• Android ให้อัปเดตเบื้องหลังได้ถี่สุดทุก 15 นาที แตะ ⟳ บน widget เพื่ออัปเดตทันที\n"
                 + "• ถ้า widget ไม่อัปเดตเอง: ตั้งค่า > แบตเตอรี่ > จำกัดการใช้งานในเบื้องหลัง > "
                 + "แอปที่ไม่เคยเข้าสู่โหมดสลีป > เพิ่ม \"ราคาตลาด\"\n"
                 + "• คริปโตจาก Binance · หุ้นจาก Yahoo Finance (อาจช้า 15–20 นาที) · ไม่ใช่คำแนะนำการลงทุน", 12, MUTED, false);

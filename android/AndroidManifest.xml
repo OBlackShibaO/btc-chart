@@ -22,6 +22,16 @@
             </intent-filter>
         </activity>
 
+        <!-- own task, so a tap on any widget row brings the chart forward and switches symbol -->
+        <activity
+            android:name=".ChartActivity"
+            android:label="@string/chart_name"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="local.pricewidget.chart"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"
+            android:windowSoftInputMode="adjustResize" />
+
         <receiver
             android:name=".PriceWidget"
             android:label="@string/widget_name"

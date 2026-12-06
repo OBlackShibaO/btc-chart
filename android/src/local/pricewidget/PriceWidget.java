@@ -141,6 +141,9 @@ public class PriceWidget extends AppWidgetProvider {
     private static RemoteViews row(Context c, String sym, JSONObject q, String err, boolean showSpark) {
         RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.widget_row);
         r.setTextViewText(R.id.sym, Quotes.label(sym));
+        // each row opens its own chart; the intents differ by their data, so each gets its own PendingIntent
+        r.setOnClickPendingIntent(R.id.row, PendingIntent.getActivity(c, 0, ChartActivity.intent(c, sym),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         if (q == null) {
             boolean notFound = err.startsWith("ไม่พบ");
             r.setTextViewText(R.id.name, err.isEmpty() ? "รอข้อมูล…" : notFound ? "ไม่พบชื่อย่อนี้" : "โหลดไม่ได้");
