@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- launcher icon foreground: three candles and a trend line, inside the 66dp safe zone of a 108dp adaptive icon -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#F23645" android:pathData="M39,40h2v6h4v20h-4v6h-2v-6h-4v-20h4z" />
+    <path android:fillColor="#22AB94" android:pathData="M53,34h2v8h4v18h-4v8h-2v-8h-4v-18h4z" />
+    <path android:fillColor="#22AB94" android:pathData="M67,30h2v6h4v14h-4v6h-2v-6h-4v-14h4z" />
+    <path android:strokeColor="#F7931A" android:strokeWidth="3" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:pathData="M30,74L44,64L56,68L78,46" />
+</vector>
