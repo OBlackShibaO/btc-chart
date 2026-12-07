@@ -1,68 +1,87 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One symbol. On Android 12+ the height is set in code (PriceWidget.rowDp), so it follows the phone's font size. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/row"
     android:layout_width="match_parent"
-    android:layout_height="44dp"
-    android:orientation="horizontal"
+    android:layout_height="74dp"
+    android:orientation="vertical"
     android:gravity="center_vertical">
 
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
 
-        <TextView
-            android:id="@+id/sym"
-            android:layout_width="match_parent"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:singleLine="true"
-            android:ellipsize="end" />
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/name"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="#787B86"
-            android:textSize="11sp"
-            android:singleLine="true"
-            android:ellipsize="end" />
-    </LinearLayout>
+            <TextView
+                android:id="@+id/sym"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:singleLine="true"
+                android:ellipsize="end" />
 
-    <ImageView
-        android:id="@+id/spark"
-        android:layout_width="64dp"
-        android:layout_height="26dp"
-        android:layout_marginStart="6dp"
-        android:layout_marginEnd="8dp"
-        android:scaleType="fitXY"
-        android:importantForAccessibility="no" />
+            <TextView
+                android:id="@+id/name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#8D949E"
+                android:textSize="13sp"
+                android:singleLine="true"
+                android:ellipsize="end" />
+        </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:minWidth="78dp"
-        android:orientation="vertical"
-        android:gravity="end">
+        <ImageView
+            android:id="@+id/spark"
+            android:layout_width="64dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="8dp"
+            android:scaleType="fitXY"
+            android:importantForAccessibility="no" />
 
-        <TextView
-            android:id="@+id/price"
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:singleLine="true" />
+            android:minWidth="84dp"
+            android:orientation="vertical"
+            android:gravity="end">
 
-        <TextView
-            android:id="@+id/chg"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="#787B86"
-            android:textSize="12sp"
-            android:singleLine="true" />
+            <TextView
+                android:id="@+id/price"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#FFFFFF"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:singleLine="true" />
+
+            <TextView
+                android:id="@+id/chg"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#787B86"
+                android:textSize="14sp"
+                android:singleLine="true" />
+        </LinearLayout>
     </LinearLayout>
+
+    <!-- day (stocks) or 24 h (crypto) high, low and volume; hidden when details are off -->
+    <TextView
+        android:id="@+id/detail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="#8D949E"
+        android:textSize="12.5sp"
+        android:singleLine="true"
+        android:ellipsize="end" />
 </LinearLayout>

@@ -46,6 +46,11 @@ final class Store {
         return prefs(c).getInt("interval", 30);
     }
 
+    /** Whether widget rows show the change in price, high, low and volume (more room per row). */
+    static boolean detail(Context c) {
+        return prefs(c).getBoolean("detail", true);
+    }
+
     static void saveSettings(Context c, String text, int interval) {
         prefs(c).edit().putString("syms", text.trim()).putInt("interval", interval).apply();
     }
@@ -58,7 +63,10 @@ final class Store {
         }
     }
 
-    /** symbol -> {p price, pc change %, d decimals, n name, s spark closes, b spark baseline, t fetched ms} */
+    /**
+     * symbol -> {p price, pc change %, ch change in price, d decimals, n name, s spark closes, b spark baseline,
+     * h high, l low, v volume, vu volume unit (crypto), t fetched ms}
+     */
     static JSONObject cache(Context c) {
         return json(c, "cache");
     }

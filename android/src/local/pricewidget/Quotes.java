@@ -33,7 +33,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * has asked us to slow down (HTTP 429).
  */
 final class Quotes {
-    static final String UA = "Mozilla/5.0 (compatible; local-price-widget/1.4; personal use)";
+    static final String UA = "Mozilla/5.0 (compatible; local-price-widget/1.5; personal use)";
     private static final String[] BINANCE = {"https://api.binance.com", "https://data-api.binance.vision"};
     private static final String YAHOO = "https://query1.finance.yahoo.com";
     private static final String[] QUOTE_ASSETS = {"USDT", "THB", "USDC", "FDUSD", "BTC", "ETH", "BNB", "EUR", "TRY", "BRL", "JPY"};
@@ -301,7 +301,16 @@ final class Quotes {
                 double p = Double.parseDouble(t.getString("lastPrice")), o = Double.parseDouble(t.getString("openPrice"));
                 JSONObject q = new JSONObject();
                 q.put("p", p);
-                if (o > 0) q.put("pc", (p - o) / o * 100);
+                if (o > 0) {
+                    q.put("pc", (p - o) / o * 100);
+                    q.put("ch", p - o);
+                }
+                // 24 h high and low, and the volume in the coin itself (BTC for BTCTHB)
+                q.put("h", Double.parseDouble(t.getString("highPrice")));
+                q.put("l", Double.parseDouble(t.getString("lowPrice")));
+                q.put("v", Double.parseDouble(t.getString("volume")));
+                String pair = cryptoName(code(s));
+                if (pair.contains("/")) q.put("vu", pair.substring(0, pair.indexOf('/')));
                 q.put("d", -1);
                 q.put("n", cryptoName(code(s)));
                 q.put("b", o);
@@ -400,8 +409,15 @@ final class Quotes {
 
         JSONObject q = new JSONObject();
         q.put("p", p);
-        if (prev > 0) q.put("pc", (p - prev) / prev * 100);
+        if (prev > 0) {
+            q.put("pc", (p - prev) / prev * 100);
+            q.put("ch", p - prev);
+        }
         q.put("d", Math.max(0, Math.min(6, m.optInt("priceHint", 2))));
+        // the session's high, low and volume (an index such as ^SET.BK reports no volume)
+        if (m.optDouble("regularMarketDayHigh", 0) > 0) q.put("h", m.getDouble("regularMarketDayHigh"));
+        if (m.optDouble("regularMarketDayLow", 0) > 0) q.put("l", m.getDouble("regularMarketDayLow"));
+        if (m.optDouble("regularMarketVolume", 0) > 0) q.put("v", m.getDouble("regularMarketVolume"));
         q.put("n", name);
         if (spark.length() >= 2) {
             q.put("s", spark);
@@ -424,6 +440,28 @@ final class Quotes {
         if (v >= 100) return String.format(Locale.US, "%,.2f", v);
         if (v >= 1) return String.format(Locale.US, "%,.4f", v);
         return new java.math.BigDecimal(v).round(new java.math.MathContext(4)).toPlainString();
+    }
+
+    /** A change in price, signed, with as many decimals as the price itself shows. */
+    static String change(double ch, double p, int decimals) {
+        if (Double.isNaN(ch) || Double.isNaN(p)) return "";
+        int d = decimals >= 0 ? decimals : p >= 100_000 ? 0 : p >= 100 ? 2 : p >= 1 ? 4
+                : Math.min(10, 3 - (int) Math.floor(Math.log10(Math.abs(p))));
+        return (ch >= 0 ? "+" : "-") + String.format(Locale.US, "%,." + d + "f", Math.abs(ch));
+    }
+
+    /** Volume in short form: 27.97M, 2.2B, 99.04. */
+    static String compact(double v) {
+        if (Double.isNaN(v)) return "";
+        String[] units = {"", "K", "M", "B", "T"};
+        int u = 0;
+        while (v >= 1000 && u < units.length - 1) {
+            v /= 1000;
+            u++;
+        }
+        String s = String.format(Locale.US, "%.2f", v);
+        if (s.contains(".")) s = s.replaceAll("0+$", "").replaceAll("\\.$", "");
+        return s + units[u];
     }
 
     static String pct(double v) {

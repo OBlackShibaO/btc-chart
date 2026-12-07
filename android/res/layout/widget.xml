@@ -12,7 +12,7 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="36dp"
+        android:layout_height="40dp"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
@@ -23,7 +23,7 @@
             android:layout_weight="1"
             android:text="@string/widget_name"
             android:textColor="#D1D4DC"
-            android:textSize="13sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:singleLine="true" />
 
@@ -31,15 +31,15 @@
             android:id="@+id/time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#787B86"
-            android:textSize="11sp"
+            android:textColor="#8D949E"
+            android:textSize="12.5sp"
             android:singleLine="true" />
 
         <ImageView
             android:id="@+id/refresh"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:padding="8dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="9dp"
             android:src="@drawable/ic_refresh"
             android:contentDescription="อัปเดตราคา" />
     </LinearLayout>
@@ -57,7 +57,7 @@
         android:layout_height="match_parent"
         android:gravity="center"
         android:text="แตะเพื่อตั้งค่ารายการราคา"
-        android:textColor="#787B86"
-        android:textSize="13sp"
+        android:textColor="#8D949E"
+        android:textSize="15sp"
         android:visibility="gone" />
 </LinearLayout>

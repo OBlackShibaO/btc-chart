@@ -1,45 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- shown in the home-screen widget picker -->
+<!-- shown in the home-screen widget picker; the same sizes as widget.xml and widget_row.xml -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:background="@drawable/bg"
     android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="6dp" android:paddingBottom="8dp">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="36dp" android:orientation="horizontal" android:gravity="center_vertical">
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/widget_name" android:textColor="#D1D4DC" android:textSize="13sp" android:textStyle="bold" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="14:32" android:textColor="#787B86" android:textSize="11sp" />
-        <ImageView android:layout_width="36dp" android:layout_height="36dp" android:padding="8dp" android:src="@drawable/ic_refresh" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="40dp" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/widget_name" android:textColor="#D1D4DC" android:textSize="15sp" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="14:32" android:textColor="#8D949E" android:textSize="12.5sp" />
+        <ImageView android:layout_width="40dp" android:layout_height="40dp" android:padding="9dp" android:src="@drawable/ic_refresh" />
     </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:orientation="horizontal" android:gravity="center_vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="74dp" android:orientation="vertical" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="BTCUSDT" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:singleLine="true" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="BTC/USDT" android:textColor="#787B86" android:textSize="11sp" android:singleLine="true" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="BTCUSDT" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" android:singleLine="true" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="BTC/USDT" android:textColor="#8D949E" android:textSize="13sp" android:singleLine="true" />
             </LinearLayout>
-            <ImageView android:layout_width="64dp" android:layout_height="26dp" android:layout_marginStart="6dp" android:layout_marginEnd="8dp" android:src="@drawable/spark_down" />
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="78dp" android:orientation="vertical" android:gravity="end">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="43,914.88" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-2.40%" android:textColor="#F23645" android:textSize="12sp" />
+            <ImageView android:layout_width="64dp" android:layout_height="28dp" android:layout_marginStart="6dp" android:layout_marginEnd="8dp" android:src="@drawable/spark_down" />
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="84dp" android:orientation="vertical" android:gravity="end">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="43,914.88" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-1,079.52  -2.40%" android:textColor="#F23645" android:textSize="14sp" />
             </LinearLayout>
         </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="สูง 45,210.00 · ต่ำ 43,420.00 · วอลุ่ม 47.71K BTC" android:textColor="#8D949E" android:textSize="12.5sp" android:singleLine="true" android:ellipsize="end" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="74dp" android:orientation="vertical" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="PTT" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:singleLine="true" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ปตท." android:textColor="#787B86" android:textSize="11sp" android:singleLine="true" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="PTT" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" android:singleLine="true" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ปตท." android:textColor="#8D949E" android:textSize="13sp" android:singleLine="true" />
             </LinearLayout>
-            <ImageView android:layout_width="64dp" android:layout_height="26dp" android:layout_marginStart="6dp" android:layout_marginEnd="8dp" android:src="@drawable/spark_up" />
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="78dp" android:orientation="vertical" android:gravity="end">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="38.20" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+0.26%" android:textColor="#22AB94" android:textSize="12sp" />
+            <ImageView android:layout_width="64dp" android:layout_height="28dp" android:layout_marginStart="6dp" android:layout_marginEnd="8dp" android:src="@drawable/spark_up" />
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="84dp" android:orientation="vertical" android:gravity="end">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="38.20" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+0.10  +0.26%" android:textColor="#22AB94" android:textSize="14sp" />
             </LinearLayout>
         </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="สูง 38.40 · ต่ำ 38.10 · วอลุ่ม 27.97M" android:textColor="#8D949E" android:textSize="12.5sp" android:singleLine="true" android:ellipsize="end" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="74dp" android:orientation="vertical" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="SET" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:singleLine="true" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ดัชนี SET" android:textColor="#787B86" android:textSize="11sp" android:singleLine="true" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="SET" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" android:singleLine="true" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ดัชนี SET" android:textColor="#8D949E" android:textSize="13sp" android:singleLine="true" />
             </LinearLayout>
-            <ImageView android:layout_width="64dp" android:layout_height="26dp" android:layout_marginStart="6dp" android:layout_marginEnd="8dp" android:src="@drawable/spark_down" />
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="78dp" android:orientation="vertical" android:gravity="end">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1,467.22" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-0.67%" android:textColor="#F23645" android:textSize="12sp" />
+            <ImageView android:layout_width="64dp" android:layout_height="28dp" android:layout_marginStart="6dp" android:layout_marginEnd="8dp" android:src="@drawable/spark_down" />
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="84dp" android:orientation="vertical" android:gravity="end">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1,467.22" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-9.85  -0.67%" android:textColor="#F23645" android:textSize="14sp" />
             </LinearLayout>
         </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="สูง 1,476.20 · ต่ำ 1,463.28" android:textColor="#8D949E" android:textSize="12.5sp" android:singleLine="true" android:ellipsize="end" />
+    </LinearLayout>
 </LinearLayout>

@@ -22,6 +22,7 @@ import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.RemoteViews;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -106,6 +107,24 @@ public class MainActivity extends Activity {
         }
         col.addView(interval, spaced(4));
 
+        col.addView(label("รูปแบบ widget"), spaced(24));
+        Switch detail = new Switch(this);
+        detail.setText("แสดงรายละเอียด: ส่วนต่างราคา สูงสุด ต่ำสุด วอลุ่ม");
+        detail.setTextColor(TEXT);
+        detail.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        int[][] states = {{android.R.attr.state_checked}, {}};
+        detail.setThumbTintList(new android.content.res.ColorStateList(states, new int[]{ACCENT, 0xFFB0B3B8}));
+        detail.setTrackTintList(new android.content.res.ColorStateList(states, new int[]{0x80F7931A, 0xFF3A3F47}));
+        detail.setChecked(Store.detail(this));
+        // applies at once, no save needed: it changes only how the rows are drawn
+        detail.setOnCheckedChangeListener((v, on) -> {
+            Store.prefs(this).edit().putBoolean("detail", on).apply();
+            PriceWidget.renderAll(getApplicationContext());
+            showPreview();
+        });
+        col.addView(detail, spaced(4));
+        col.addView(text("ปิดไว้แถวจะเตี้ยลง และเห็นได้หลายตัวขึ้นในขนาด widget เท่าเดิม", 13, MUTED, false));
+
         save = button("บันทึกและอัปเดตตอนนี้", true);
         save.setOnClickListener(v -> saveAndRefresh());
         col.addView(save, spaced(20));
@@ -114,6 +133,7 @@ public class MainActivity extends Activity {
         col.addView(status, spaced(12));
 
         TextView note = text("• แตะชื่อใน widget เพื่อเปิดกราฟเต็มของตัวนั้น แตะหัว widget เพื่อกลับมาหน้านี้\n"
+                + "• อยากเห็นหลายตัวขึ้น: กดค้างที่ widget บนหน้าจอโฮม แล้วลากขอบให้สูงขึ้น\n"
                 + "• Android ให้อัปเดตเบื้องหลังได้ถี่สุดทุก 15 นาที แตะ ⟳ บน widget เพื่ออัปเดตทันที\n"
                 + "• ถ้า widget ไม่อัปเดตเอง: ตั้งค่า > แบตเตอรี่ > จำกัดการใช้งานในเบื้องหลัง > "
                 + "แอปที่ไม่เคยเข้าสู่โหมดสลีป > เพิ่ม \"ราคาตลาด\"\n"
@@ -185,7 +205,7 @@ public class MainActivity extends Activity {
     private void showPreview() {
         int n = Math.max(1, Math.min(Store.syms(this).size(), 6));
         int widthDp = (int) (getResources().getDisplayMetrics().widthPixels / getResources().getDisplayMetrics().density) - 40;
-        int heightDp = 50 + 44 * n + 8;
+        int heightDp = PriceWidget.HEADER_DP + PriceWidget.rowDp(this, Store.detail(this)) * n + 8;
         try {
             RemoteViews rv = PriceWidget.build(this, widthDp, heightDp);
             View v = rv.apply(this, preview);

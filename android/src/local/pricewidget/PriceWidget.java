@@ -13,7 +13,9 @@ import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Shader;
+import android.os.Build;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -27,7 +29,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class PriceWidget extends AppWidgetProvider {
     static final String ACTION_REFRESH = "local.pricewidget.REFRESH";
     static final int UP = 0xFF22AB94, DOWN = 0xFFF23645, FLAT = 0xFF787B86;
-    private static final int HEADER_DP = 50, ROW_DP = 44;
+    /** Height of the header with the widget's padding (6 + 40 + 8). */
+    static final int HEADER_DP = 54;
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
@@ -125,21 +128,35 @@ public class PriceWidget extends AppWidgetProvider {
 
         List<String> syms = Store.syms(c);
         JSONObject cache = Store.cache(c);
-        int fit = Math.max(1, (heightDp - HEADER_DP) / ROW_DP);
-        boolean showSpark = widthDp >= 220;
+        boolean detail = Store.detail(c);
+        int rowDp = rowDp(c, detail);
+        int fit = Math.max(1, (heightDp - HEADER_DP) / rowDp);
+        boolean showSpark = widthDp >= 250;
 
         rv.removeAllViews(R.id.rows);
         rv.setViewVisibility(R.id.empty, syms.isEmpty() ? View.VISIBLE : View.GONE);
         JSONObject errs = Store.errors(c);
         for (int i = 0; i < syms.size() && i < fit; i++) {
             String s = syms.get(i);
-            rv.addView(R.id.rows, row(c, s, cache.optJSONObject(s), errs.optString(s, ""), showSpark));
+            rv.addView(R.id.rows, row(c, s, cache.optJSONObject(s), errs.optString(s, ""), showSpark, detail, rowDp));
         }
         return rv;
     }
 
-    private static RemoteViews row(Context c, String sym, JSONObject q, String err, boolean showSpark) {
+    /**
+     * Height of one row in dp. On Android 12+ it is set per row, from the text it holds and the phone's font size,
+     * so large system text is not cut off; older versions use the height in widget_row.xml.
+     */
+    static int rowDp(Context c, boolean detail) {
+        if (Build.VERSION.SDK_INT < 31) return 74;
+        float scale = Math.max(1f, c.getResources().getConfiguration().fontScale);
+        return Math.round((detail ? 64 : 46) * scale) + 10;
+    }
+
+    private static RemoteViews row(Context c, String sym, JSONObject q, String err, boolean showSpark, boolean detail, int rowDp) {
         RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.widget_row);
+        if (Build.VERSION.SDK_INT >= 31) r.setViewLayoutHeight(R.id.row, rowDp, TypedValue.COMPLEX_UNIT_DIP);
+        r.setViewVisibility(R.id.detail, View.GONE);
         r.setTextViewText(R.id.sym, Quotes.label(sym));
         // each row opens its own chart; the intents differ by their data, so each gets its own PendingIntent
         r.setOnClickPendingIntent(R.id.row, PendingIntent.getActivity(c, 0, ChartActivity.intent(c, sym),
@@ -156,20 +173,42 @@ public class PriceWidget extends AppWidgetProvider {
         double pc = q.optDouble("pc", Double.NaN);
         int color = Double.isNaN(pc) || pc == 0 ? FLAT : pc > 0 ? UP : DOWN;
         r.setTextViewText(R.id.name, q.optString("n", ""));
-        r.setTextViewText(R.id.price, Quotes.price(q.optDouble("p", Double.NaN), q.optInt("d", -1)));
-        r.setTextViewText(R.id.chg, Quotes.pct(pc));
+        double p = q.optDouble("p", Double.NaN);
+        int d = q.optInt("d", -1);
+        r.setTextViewText(R.id.price, Quotes.price(p, d));
+        String ch = detail ? Quotes.change(q.optDouble("ch", Double.NaN), p, d) : "";
+        r.setTextViewText(R.id.chg, ch.isEmpty() ? Quotes.pct(pc) : ch + "  " + Quotes.pct(pc));
         r.setTextColor(R.id.chg, color);
+        if (detail) {
+            String info = details(q, d);
+            if (!info.isEmpty()) {
+                r.setTextViewText(R.id.detail, info);
+                r.setViewVisibility(R.id.detail, View.VISIBLE);
+            }
+        }
         Bitmap b = showSpark ? spark(c, q.optJSONArray("s"), q.optDouble("b", Double.NaN), color == FLAT ? UP : color) : null;
         if (b != null) r.setImageViewBitmap(R.id.spark, b);
         r.setViewVisibility(R.id.spark, b != null ? View.VISIBLE : showSpark ? View.INVISIBLE : View.GONE);
         return r;
     }
 
+    /** "สูง 1,699,909 · ต่ำ 1,490,000 · วอลุ่ม 99.04 BTC": the day's (stocks) or 24 hours' (crypto) range and volume. */
+    private static String details(JSONObject q, int d) {
+        StringBuilder b = new StringBuilder();
+        if (q.has("h")) b.append("สูง ").append(Quotes.price(q.optDouble("h"), d));
+        if (q.has("l")) b.append(b.length() > 0 ? " · " : "").append("ต่ำ ").append(Quotes.price(q.optDouble("l"), d));
+        if (q.optDouble("v", 0) > 0) {
+            b.append(b.length() > 0 ? " · " : "").append("วอลุ่ม ").append(Quotes.compact(q.optDouble("v")));
+            if (q.has("vu")) b.append(' ').append(q.optString("vu"));
+        }
+        return b.toString();
+    }
+
     /** A small line chart with a soft fill, and a dotted line at the previous close (or 24 h open). */
     static Bitmap spark(Context c, JSONArray s, double base, int color) {
         if (s == null || s.length() < 2) return null;
         float d = c.getResources().getDisplayMetrics().density;
-        int w = Math.round(64 * d), h = Math.round(26 * d);
+        int w = Math.round(64 * d), h = Math.round(28 * d);
         int n = s.length();
         double min = Double.MAX_VALUE, max = -Double.MAX_VALUE;
         for (int i = 0; i < n; i++) {
