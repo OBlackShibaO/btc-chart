@@ -110,6 +110,11 @@ button,input,select{font:inherit;color:inherit}
 .wf{width:26px;height:40px;border:0;background:transparent;color:var(--mut);cursor:pointer;flex:none;display:grid;place-items:center;padding:0;opacity:0}
 .wf.on,.wl li:hover .wf,.wf:focus-visible{opacity:1}
 .fpop{position:fixed;z-index:30;display:flex;align-items:center;gap:2px;padding:6px;background:var(--pan);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.cmenu{position:fixed;z-index:40;display:flex;flex-direction:column;min-width:230px;padding:6px;background:var(--pan);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.cmenu[hidden]{display:none}
+.cmenu button{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:34px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--ink);text-align:left;white-space:nowrap;cursor:pointer}
+.cmenu button:hover,.cmenu button:focus-visible{background:var(--hov);outline:none}
+.cmenu kbd{font:12px ui-monospace,Menlo,monospace;color:var(--mut)}
 .fpop[hidden]{display:none}.fpop button{min-width:34px;height:34px;border:0;border-radius:6px;background:transparent;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
 .fpop button:hover,.fpop button:focus-visible{background:var(--hov)}.fpop button[aria-checked=true]{background:var(--hov);box-shadow:inset 0 0 0 1px var(--mut)}.fpop .fx{color:var(--mut);font-size:12.5px;padding:0 8px}
 .wl li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
@@ -271,6 +276,7 @@ button,input,select{font:inherit;color:inherit}
   <button type="button" data-view="ind" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Indicators</button>
 </nav>
 <div id="fpop" class="fpop" role="menu" aria-label="เลือกสีธง" hidden></div>
+<div id="cmenu" class="cmenu" role="menu" aria-label="เมนูกราฟ" hidden></div>
 </div>
 <script src="https://unpkg.com/lightweight-charts@5.2.1/dist/lightweight-charts.standalone.production.js"></script>
 <script>
@@ -423,13 +429,13 @@ function yHead(m){const p=m.regularMarketPrice;if(p==null)return;let pc=m.regula
 const yLive=()=>mOpen()?live('on','ตลาดเปิด · อัปเดตทุก 15 วินาที'):live('wait','ตลาดปิด');
 
 /* ---------- chart ---------- */
-const narrow=matchMedia('(max-width:900px)');
+const narrow=matchMedia('(max-width:900px)'),BS0=7,RO0=8; // default bar spacing and right offset
 const interact=()=>{const n=narrow.matches;return{handleScroll:{mouseWheel:!n,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:!n},handleScale:{mouseWheel:!n,pinch:true,axisPressedMouseMove:true}}};
 function col(v){const i=document.createElement('i');i.style.color=`var(${v})`;document.body.append(i);const c=getComputedStyle(i).color;i.remove();return c}
 function opts(){const bg=col('--bg'),ink=col('--ink'),mut=col('--mut'),line=col('--line');const ch={color:mut,width:1,style:LC.LineStyle.Dashed,labelBackgroundColor:ink};
   return{autoSize:true,...interact(),layout:{background:{type:LC.ColorType.Solid,color:bg},textColor:mut,fontFamily:FONT,fontSize:12,panes:{separatorColor:line,separatorHoverColor:'rgba(247,147,26,.35)',enableResize:true}},
     grid:{vertLines:{color:line},horzLines:{color:line}},crosshair:{mode:LC.CrosshairMode.Normal,vertLine:ch,horzLine:ch},rightPriceScale:{borderColor:line},
-    timeScale:{borderColor:line,timeVisible:SEC[tf]<86400,secondsVisible:tf==='1s',rightOffset:8,barSpacing:7},localization:{locale:'en-GB'}}}
+    timeScale:{borderColor:line,timeVisible:SEC[tf]<86400,secondsVisible:tf==='1s',rightOffset:RO0,barSpacing:BS0},localization:{locale:'en-GB'}}}
 function haA(){const r=[];for(let i=0;i<B.length;i++){const b=B[i],c=(b.o+b.h+b.l+b.c)/4,o=i?(r[i-1].o+r[i-1].c)/2:(b.o+b.c)/2;r.push({o,c,h:Math.max(b.h,o,c),l:Math.min(b.l,o,c)})}return r}
 function mainPt(i,ha){const b=B[i];if(ctype==='line')return{time:b.time,value:b.c};const x=ha?ha[i]:b;return{time:b.time,open:x.o,high:x.h,low:x.l,close:x.c}}
 function futT(k){const b=B[B.length-1];if(tf==='1M'){const d=new Date(b.t);return tz(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+k,1))}return tz(b.t+k*SEC[tf]*1000)}
@@ -802,8 +808,38 @@ for(const t of['pointerup','touchend','dblclick'])document.addEventListener(t,()
 const autoAll=()=>{main.priceScale().applyOptions({autoScale:true});for(const x of P)x.se.priceScale().applyOptions({autoScale:true})};
 $('auto').addEventListener('click',()=>{if(!main)return;if(manual())autoAll();else main.priceScale().applyOptions({autoScale:false});autoUI()});
 $('rt').addEventListener('click',()=>{if(!chart)return;chart.timeScale().resetTimeScale();autoAll();autoUI()});
+/* right-click menu on the chart, as on TradingView. "Reset chart view" also undoes the − / + zoom */
+function resetView(){if(!chart)return;const ts=chart.timeScale();ts.applyOptions({barSpacing:BS0,rightOffset:RO0});ts.resetTimeScale();autoAll();autoUI()}
+const CM=$('cmenu'),MAC=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);let cmAt=null,lastTouch=0;
+function closeCM(){if(!CM.hidden){CM.hidden=true;CM.textContent='';cmAt=null}}
+function flash(t){const h=$('hint');h.textContent=t;h.hidden=false;setTimeout(()=>{if(!mode&&h.textContent===t)h.hidden=true},1600)}
+CHD.addEventListener('touchstart',()=>{lastTouch=performance.now()},{capture:true,passive:true});
+CHD.addEventListener('contextmenu',e=>{if(!chart)return;e.preventDefault();
+  if(e.pointerType==='touch'||performance.now()-lastTouch<1000)return; // on a phone a long press is the chart's crosshair
+  if(mode)setMode(null);
+  const[x,y]=pxy(e),inMain=y<chart.panes()[0].getHeight(),h=inMain&&x<chart.timeScale().width()?hitAt(x,y):null,p=inMain&&main?main.coordinateToPrice(y):null;
+  if(h&&SEL!==h.d){SEL=h.d;selUI()}
+  const it=[];if(h)it.push(['del','ลบเส้นนี้','Delete']);it.push(['reset','รีเซ็ตมุมมองกราฟ',MAC?'⌥R':'Alt+R']);
+  if(p!=null&&isFinite(p))it.push(['copy','คัดลอกราคา '+fp(p)],['hline','เส้นแนวนอนที่ '+fp(p)]);
+  CM.innerHTML=it.map(([k,t,kb])=>`<button type="button" role="menuitem" data-k="${k}"><span>${esc(t)}</span>${kb?`<kbd>${kb}</kbd>`:''}</button>`).join('');
+  cmAt={h,p};CM.hidden=false;const r=CM.getBoundingClientRect();
+  CM.style.left=Math.max(4,e.clientX+r.width>innerWidth-4?e.clientX-r.width:e.clientX)+'px';
+  CM.style.top=Math.max(4,e.clientY+r.height>innerHeight-4?e.clientY-r.height:e.clientY)+'px';
+  CM.querySelector('button').focus({preventScroll:true})});
+CM.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!cmAt)return;const{h,p}=cmAt,k=b.dataset.k;closeCM();
+  if(k==='reset')resetView();
+  else if(k==='del'&&h){SEL=h.d;delSel();selUI()}
+  else if(k==='copy'){const t=p.toFixed(prec);if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>flash('คัดลอก '+t+' แล้ว'),()=>flash('คัดลอกไม่ได้'))}
+  else if(k==='hline'){snap();made({k:'h',s:sym,p:+p.toFixed(prec)})}});
+CM.addEventListener('keydown',e=>{const bs=[...CM.querySelectorAll('button')],i=bs.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();bs[(i+(e.key==='ArrowDown'?1:bs.length-1))%bs.length].focus()}
+  else if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();e.stopPropagation();closeCM()}});
+document.addEventListener('pointerdown',e=>{if(!CM.hidden&&!e.target.closest('#cmenu'))closeCM()},true);
+document.addEventListener('wheel',closeCM,{capture:true,passive:true});document.addEventListener('scroll',closeCM,{capture:true,passive:true});
+addEventListener('resize',closeCM);addEventListener('blur',closeCM);
 document.addEventListener('keydown',e=>{const typing=e.target instanceof Element&&!!e.target.closest('input,select,textarea');
   if(e.key==='Escape'){if(!$('fpop').hidden){closeFP();return}if(mode)setMode(null);if(RU){rulerClear();$('hint').hidden=!mode}if(SEL){SEL=null;selUI()}}
+  if(!typing&&e.altKey&&!e.metaKey&&!e.ctrlKey&&e.code==='KeyR'){e.preventDefault();closeCM();resetView();return}
   if(!typing&&SEL&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();delSel();return}
   if(!typing&&(e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return}if(e.key==='/'&&!typing){e.preventDefault();openSP()}});
 
