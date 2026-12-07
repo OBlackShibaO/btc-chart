@@ -33,7 +33,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * has asked us to slow down (HTTP 429).
  */
 final class Quotes {
-    static final String UA = "Mozilla/5.0 (compatible; local-price-widget/1.3; personal use)";
+    static final String UA = "Mozilla/5.0 (compatible; local-price-widget/1.4; personal use)";
     private static final String[] BINANCE = {"https://api.binance.com", "https://data-api.binance.vision"};
     private static final String YAHOO = "https://query1.finance.yahoo.com";
     private static final String[] QUOTE_ASSETS = {"USDT", "THB", "USDC", "FDUSD", "BTC", "ETH", "BNB", "EUR", "TRY", "BRL", "JPY"};

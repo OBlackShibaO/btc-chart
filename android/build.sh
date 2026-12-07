@@ -18,7 +18,7 @@ cp ../index.html ../thai-stocks.json "$OUT/assets/"   # the chart screen shows t
 "$BT/aapt2" compile --dir res -o "$OUT/res/res.zip"
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$JAR" \
     --manifest AndroidManifest.xml --java "$OUT/gen" -A "$OUT/assets" \
-    --min-sdk-version 26 --target-sdk-version 36 --version-code 4 --version-name 1.3 \
+    --min-sdk-version 26 --target-sdk-version 36 --version-code 5 --version-name 1.4 \
     "$OUT/res/res.zip"
 
 javac --release 11 -nowarn -encoding UTF-8 -cp "$JAR" -d "$OUT/classes" \

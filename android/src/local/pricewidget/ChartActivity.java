@@ -8,6 +8,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.window.OnBackInvokedDispatcher;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -102,6 +103,9 @@ public class ChartActivity extends Activity {
             return ins;
         });
         setContentView(root);
+        // Android 16 and later no longer call onBackPressed for this app, so back is also taken here
+        if (Build.VERSION.SDK_INT >= 33)
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
         String id = id(getIntent());
         web.loadUrl(id == null ? PAGE : PAGE + "#" + Uri.encode(id));
     }
@@ -111,10 +115,23 @@ public class ChartActivity extends Activity {
         super.onNewIntent(i);
         setIntent(i);
         String id = id(i);
-        // switch symbol in the open page; the event also fires when the hash is already this symbol
-        if (id != null && web != null)
-            web.evaluateJavascript("location.hash=" + JSONObject.quote(id)
-                    + ";dispatchEvent(new HashChangeEvent('hashchange'))", null);
+        // switch symbol in the open page and show its chart; nothing is added to the page's history,
+        // so back still leaves the chart. A page still loading reads the symbol from its address instead
+        if (id != null && web != null) {
+            String q = JSONObject.quote(id);
+            web.evaluateJavascript("window.appOpen?appOpen(" + q + "):location.replace('#'+encodeURIComponent(" + q + "))", null);
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        back();
+    }
+
+    /** Back closes a panel open over the chart (the page adds a history entry for it), then the chart itself. */
+    private void back() {
+        if (web != null && web.canGoBack()) web.goBack();
+        else finish();
     }
 
     @Override
