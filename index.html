@@ -83,6 +83,8 @@ button,input,select{font:inherit;color:inherit}
 .cw{position:relative;min-height:0;border-right:1px solid var(--line)}
 #chart{position:absolute;inset:0}
 #legs{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.autob{position:absolute;right:0;bottom:0;z-index:4;width:56px;height:28px;padding:0;border:0;background:var(--bg);color:var(--mut);font-size:12px;font-weight:700;cursor:pointer}
+.autob[aria-pressed=true]{color:var(--acc)}
 .leg{position:absolute;left:10px;right:76px;padding-top:6px;font-size:12.5px;line-height:1.6;text-shadow:0 0 4px var(--bg),0 0 2px var(--bg)}
 .leg div{display:flex;flex-wrap:wrap;gap:0 9px}
 .leg .h{font-size:13.5px}
@@ -218,6 +220,7 @@ button,input,select{font:inherit;color:inherit}
   <section class="cw" aria-label="กราฟราคา">
     <div id="chart"></div>
     <div id="legs"></div>
+    <button id="auto" class="autob" type="button" aria-pressed="true" aria-label="สเกลราคาอัตโนมัติ" title="สเกลราคาอัตโนมัติ · ลากแกนราคาขึ้นลงเพื่อยืดหรือหด · ดับเบิลคลิกแกนราคาเพื่อกลับเป็นอัตโนมัติ">A</button>
     <div id="ruler" hidden aria-hidden="true"><div class="rb"></div><div class="rv"></div><div class="rh"></div><div class="rl"></div></div>
     <div id="hint" class="hint" hidden></div>
     <div id="dsel" class="dsel" hidden><b id="dselk"></b><span>ลากเพื่อย้าย · ลากจุดปลายเพื่อปรับ · Delete เพื่อลบ</span><button class="b" id="ddel">ลบ</button></div>
@@ -451,7 +454,11 @@ function applyBars(nb){if(!chart)return;const n=B.length;
 
 /* ---------- legends ---------- */
 function buildLegs(){const L=$('legs');L.textContent='';legEls=chart.panes().map(()=>{const e=document.createElement('div');e.className='leg';L.append(e);return e});placeLegs()}
-function placeLegs(){if(!chart)return;let y=0;chart.panes().forEach((p,i)=>{if(legEls[i])legEls[i].style.top=y+'px';y+=p.getHeight()+1})}
+function placeLegs(){if(!chart)return;let y=0;chart.panes().forEach((p,i)=>{if(legEls[i])legEls[i].style.top=y+'px';y+=p.getHeight()+1});autoUI()}
+function autoUI(){const b=$('auto');if(!chart||!main)return;const w=main.priceScale().width(),h=chart.timeScale().height();
+  b.hidden=!w||!h;if(w&&h){b.style.width=w+'px';b.style.height=h+'px'}b.setAttribute('aria-pressed',!manual())}
+/* true when any pane's price scale was stretched or moved by hand */
+const manual=()=>[main,...P.map(x=>x.se)].some(s=>s.priceScale().options().autoScale===false);
 const lab=d=>d.name+(d.ps.length?' '+d.ps.map(x=>S[d.id].p[x[0]]).join(' '):'');
 function val(x,prm,t){if(prm){const d=prm.seriesData.get(x.se);return d&&d.value!=null?d.value:null}for(let i=x.data.length-1;i>=0&&i>=x.data.length-200;i--){const d=x.data[i];if(d.time===t)return d.value??null;if(d.time<t)break}return null}
 function legend(prm){if(!chart||!legEls.length||!B.length)return;const i=prm?idx.get(prm.time):B.length-1,b=B[i],t=prm?prm.time:B[B.length-1].time;
@@ -751,7 +758,16 @@ CHD.addEventListener('pointermove',e=>{if(!DRAG||e.pointerId!==DRAG.id)return;e.
 const endDrag=e=>{if(!DRAG||e.pointerId!==DRAG.id)return;e.stopPropagation();const m=DRAG.moved;DRAG=null;dragEnd=performance.now();if(chart)chart.applyOptions(interact());if(m)saveDR()};
 CHD.addEventListener('pointerup',endDrag,true);CHD.addEventListener('click',e=>{if(performance.now()-dragEnd<400){e.stopPropagation();e.preventDefault()}},true);CHD.addEventListener('pointercancel',endDrag,true);
 for(const t of['mousedown','touchstart','touchmove'])CHD.addEventListener(t,e=>{if(DRAG){e.stopPropagation();if(e.cancelable)e.preventDefault()}},{capture:true,passive:false});
-$('rt').addEventListener('click',()=>{if(!chart)return;chart.timeScale().resetTimeScale();main.priceScale().applyOptions({autoScale:true});for(const x of P)x.se.priceScale().applyOptions({autoScale:true})});
+/* on a phone a drag up or down is normally the page's scroll; on a price scale it stretches the scale instead,
+   as on TradingView, and once a pane's scale is no longer automatic, a drag up or down on the pane moves its prices */
+const paneAt=y=>{let t=0;for(const p of chart.panes()){t+=p.getHeight()+1;if(y<t)return p}return null};
+CHD.addEventListener('touchstart',e=>{if(!chart||DRAG||!narrow.matches||e.touches.length!==1)return;const[x,y]=pxy(e.touches[0]),p=paneAt(y);let v=false;
+  if(p){try{v=x>=chart.timeScale().width()||p.priceScale('right').options().autoScale===false}catch(_){}}
+  if(chart.options().handleScroll.vertTouchDrag!==v)chart.applyOptions({handleScroll:{vertTouchDrag:v}})},{capture:true,passive:true});
+for(const t of['pointerup','touchend','dblclick'])document.addEventListener(t,()=>requestAnimationFrame(autoUI),true); // a scale drag can end off the chart
+const autoAll=()=>{main.priceScale().applyOptions({autoScale:true});for(const x of P)x.se.priceScale().applyOptions({autoScale:true})};
+$('auto').addEventListener('click',()=>{if(!main)return;if(manual())autoAll();else main.priceScale().applyOptions({autoScale:false});autoUI()});
+$('rt').addEventListener('click',()=>{if(!chart)return;chart.timeScale().resetTimeScale();autoAll();autoUI()});
 document.addEventListener('keydown',e=>{const typing=e.target instanceof Element&&!!e.target.closest('input,select,textarea');
   if(e.key==='Escape'){if(!$('fpop').hidden){closeFP();return}if(mode)setMode(null);if(RU){rulerClear();$('hint').hidden=!mode}if(SEL){SEL=null;selUI()}}
   if(!typing&&SEL&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();delSel();return}
